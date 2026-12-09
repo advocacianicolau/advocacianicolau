@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   initialContactInfo,
   ContactInfo,
@@ -26,11 +26,21 @@ import { CtaSection } from './components/CtaSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { PrivacyModal } from './components/PrivacyModal';
-import { AnnouncementsPage } from './components/AnnouncementsPage';
-import { PublicationDetailPage } from './components/PublicationDetailPage';
-import { LawyerDetailPage } from './components/LawyerDetailPage';
-import { AdminPanel } from './components/AdminPanel';
 import { AnnouncementsSection } from './components/AnnouncementsSection';
+import { applySeoForRoute } from './utils/seo';
+
+const AnnouncementsPage = lazy(() =>
+  import('./components/AnnouncementsPage').then((m) => ({ default: m.AnnouncementsPage }))
+);
+const PublicationDetailPage = lazy(() =>
+  import('./components/PublicationDetailPage').then((m) => ({ default: m.PublicationDetailPage }))
+);
+const LawyerDetailPage = lazy(() =>
+  import('./components/LawyerDetailPage').then((m) => ({ default: m.LawyerDetailPage }))
+);
+const AdminPanel = lazy(() =>
+  import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel }))
+);
 
 type AppView =
   | 'institutional'
@@ -39,9 +49,32 @@ type AppView =
   | 'lawyer-detail'
   | 'admin';
 
-const parseHashState = (
+const parseRouteState = (
+  pathname: string,
   hash: string
 ): { view: AppView; publicationId: string | null; lawyerId: string | null } => {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+
+  if (normalizedPath.startsWith('/advogado/')) {
+    const id = decodeURIComponent(normalizedPath.slice('/advogado/'.length)).trim();
+    if (id) {
+      return { view: 'lawyer-detail', publicationId: null, lawyerId: id };
+    }
+  }
+  if (normalizedPath.startsWith('/publicacao/')) {
+    const id = decodeURIComponent(normalizedPath.slice('/publicacao/'.length)).trim();
+    if (id) {
+      return { view: 'publication-detail', publicationId: id, lawyerId: null };
+    }
+  }
+  if (normalizedPath === '/publicacoes') {
+    return { view: 'publications', publicationId: null, lawyerId: null };
+  }
+  if (normalizedPath === '/admin' || normalizedPath === '/painel') {
+    return { view: 'admin', publicationId: null, lawyerId: null };
+  }
+
+  // Backward compatibility with legacy hash routes
   if (hash.startsWith('#advogado/')) {
     const id = decodeURIComponent(hash.slice('#advogado/'.length)).trim();
     if (id) {
@@ -173,7 +206,7 @@ const loadNormalizedHeroSettings = (): HeroSettings => {
 };
 
 export default function App() {
-  const initialRoute = parseHashState(window.location.hash);
+  const initialRoute = parseRouteState(window.location.pathname, window.location.hash);
   const [currentView, setCurrentView] = useState<AppView>(initialRoute.view);
   const [selectedPublicationId, setSelectedPublicationId] = useState<string | null>(
     initialRoute.publicationId
@@ -198,6 +231,17 @@ export default function App() {
   const [preselectedLawyer, setPreselectedLawyer] = useState<string>('');
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
 
+  const navigateToPath = (path: string, replace = false) => {
+    const targetUrl = path || '/';
+    if (window.location.pathname + window.location.hash !== targetUrl) {
+      if (replace) {
+        window.history.replaceState(null, '', targetUrl);
+      } else {
+        window.history.pushState(null, '', targetUrl);
+      }
+    }
+  };
+
   // Hydrate full publications (with attached images) from IndexedDB and listen for cross-tab updates
   useEffect(() => {
     let active = true;
@@ -217,21 +261,74 @@ export default function App() {
     };
   }, []);
 
-  // Sync hash with views
+  // Normalize legacy hash routes to friendly paths & handle browser back/forward
   useEffect(() => {
-    const handleHashChange = () => {
-      const next = parseHashState(window.location.hash);
+    const syncRouteFromLocation = () => {
+      const next = parseRouteState(window.location.pathname, window.location.hash);
       setCurrentView(next.view);
       setSelectedPublicationId(next.publicationId);
       setSelectedLawyerId(next.lawyerId);
+
+      // Upgrade legacy hash URLs to canonical clean URLs
+      if (next.view === 'lawyer-detail' && next.lawyerId && window.location.hash.startsWith('#advogado/')) {
+        navigateToPath(`/advogado/${encodeURIComponent(next.lawyerId)}`, true);
+      } else if (
+        next.view === 'publication-detail' &&
+        next.publicationId &&
+        window.location.hash.startsWith('#publicacao/')
+      ) {
+        navigateToPath(`/publicacao/${encodeURIComponent(next.publicationId)}`, true);
+      } else if (next.view === 'publications' && window.location.hash) {
+        navigateToPath('/publicacoes', true);
+      } else if (next.view === 'admin' && window.location.hash) {
+        navigateToPath('/admin', true);
+      }
+
       if (next.view !== 'institutional') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    syncRouteFromLocation();
+
+    // Scroll to section anchor if loaded directly with e.g. /#equipe
+    if (initialRoute.view === 'institutional' && window.location.hash) {
+      const targetId = window.location.hash.slice(1);
+      window.setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    }
+
+    window.addEventListener('popstate', syncRouteFromLocation);
+    window.addEventListener('hashchange', syncRouteFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncRouteFromLocation);
+      window.removeEventListener('hashchange', syncRouteFromLocation);
+    };
   }, []);
+
+  // Update per-page SEO metadata, canonical URL, OpenGraph, Twitter & JSON-LD Schema.org
+  useEffect(() => {
+    const activeLawyer =
+      currentView === 'lawyer-detail' && selectedLawyerId
+        ? lawyersList.find((item) => item.id === selectedLawyerId) || lawyersList[0] || null
+        : null;
+    const activePublication =
+      currentView === 'publication-detail' && selectedPublicationId
+        ? announcementsList.find((item) => item.id === selectedPublicationId) ||
+          announcementsList[0] ||
+          null
+        : null;
+
+    applySeoForRoute({
+      view: currentView,
+      contactInfo,
+      lawyersList,
+      activeLawyer,
+      activePublication,
+    });
+  }, [currentView, selectedLawyerId, selectedPublicationId, contactInfo, lawyersList, announcementsList]);
 
   useEffect(() => {
     if (currentView !== 'institutional') return;
@@ -299,9 +396,10 @@ export default function App() {
 
   const scrollToSection = (id: string) => {
     if (currentView !== 'institutional') {
-      window.location.hash = '';
+      navigateToPath(id === 'inicio' ? '/' : `/#${id}`);
       setCurrentView('institutional');
       setSelectedPublicationId(null);
+      setSelectedLawyerId(null);
       setTimeout(() => {
         const el = document.getElementById(id);
         if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -316,7 +414,7 @@ export default function App() {
   };
 
   const handleOpenPublicationsPage = () => {
-    window.location.hash = 'publicacoes-portal';
+    navigateToPath('/publicacoes');
     setCurrentView('publications');
     setSelectedPublicationId(null);
     setSelectedLawyerId(null);
@@ -324,7 +422,7 @@ export default function App() {
   };
 
   const handleSelectPublication = (id: string) => {
-    window.location.hash = `publicacao/${encodeURIComponent(id)}`;
+    navigateToPath(`/publicacao/${encodeURIComponent(id)}`);
     setSelectedPublicationId(id);
     setSelectedLawyerId(null);
     setCurrentView('publication-detail');
@@ -332,7 +430,7 @@ export default function App() {
   };
 
   const handleSelectLawyer = (lawyerId: string) => {
-    window.location.hash = `advogado/${encodeURIComponent(lawyerId)}`;
+    navigateToPath(`/advogado/${encodeURIComponent(lawyerId)}`);
     setSelectedLawyerId(lawyerId);
     setSelectedPublicationId(null);
     setCurrentView('lawyer-detail');
@@ -340,7 +438,7 @@ export default function App() {
   };
 
   const handleOpenAdmin = () => {
-    window.location.hash = 'admin';
+    navigateToPath('/admin');
     setCurrentView('admin');
     setSelectedPublicationId(null);
     setSelectedLawyerId(null);
@@ -348,7 +446,7 @@ export default function App() {
   };
 
   const handleBackToInstitutional = () => {
-    window.location.hash = '';
+    navigateToPath('/');
     setCurrentView('institutional');
     setSelectedPublicationId(null);
     setSelectedLawyerId(null);
@@ -385,49 +483,55 @@ export default function App() {
     return saveStoredAnnouncements(updated);
   };
 
+  const viewSuspenseFallback = <div className="min-h-screen bg-[#17130F]" aria-busy="true" />;
+
   // View: Administrative Control Panel
   if (currentView === 'admin') {
     return (
-      <AdminPanel
-        contactInfo={contactInfo}
-        heroSettings={heroSettings}
-        articlesList={articlesList}
-        lawyersList={lawyersList}
-        announcementsList={announcementsList}
-        onUpdateContactInfo={handleUpdateContactInfo}
-        onUpdateHeroSettings={handleUpdateHeroSettings}
-        onUpdateArticles={handleUpdateArticles}
-        onUpdateLawyers={handleUpdateLawyers}
-        onUpdateAnnouncements={handleUpdateAnnouncements}
-        onOpenAnnouncementsPage={handleOpenPublicationsPage}
-        onOpenPublication={handleSelectPublication}
-        onOpenLawyerPage={handleSelectLawyer}
-        onExit={handleBackToInstitutional}
-      />
+      <Suspense fallback={viewSuspenseFallback}>
+        <AdminPanel
+          contactInfo={contactInfo}
+          heroSettings={heroSettings}
+          articlesList={articlesList}
+          lawyersList={lawyersList}
+          announcementsList={announcementsList}
+          onUpdateContactInfo={handleUpdateContactInfo}
+          onUpdateHeroSettings={handleUpdateHeroSettings}
+          onUpdateArticles={handleUpdateArticles}
+          onUpdateLawyers={handleUpdateLawyers}
+          onUpdateAnnouncements={handleUpdateAnnouncements}
+          onOpenAnnouncementsPage={handleOpenPublicationsPage}
+          onOpenPublication={handleSelectPublication}
+          onOpenLawyerPage={handleSelectLawyer}
+          onExit={handleBackToInstitutional}
+        />
+      </Suspense>
     );
   }
 
-  // View: Individual Lawyer Profile Page (#advogado/<id>)
+  // View: Individual Lawyer Profile Page (/advogado/<id>)
   if (currentView === 'lawyer-detail' && selectedLawyerId) {
     const activeLawyer =
       lawyersList.find((item) => item.id === selectedLawyerId) || lawyersList[0];
 
     if (activeLawyer) {
       return (
-        <LawyerDetailPage
-          lawyer={activeLawyer}
-          allLawyers={lawyersList}
-          contactInfo={contactInfo}
-          onBackToHome={handleBackToInstitutional}
-          onBackToTeam={() => scrollToSection('equipe')}
-          onSelectLawyer={handleSelectLawyer}
-          onScheduleWithLawyer={handleScheduleWithLawyer}
-        />
+        <Suspense fallback={viewSuspenseFallback}>
+          <LawyerDetailPage
+            lawyer={activeLawyer}
+            allLawyers={lawyersList}
+            contactInfo={contactInfo}
+            onBackToHome={handleBackToInstitutional}
+            onBackToTeam={() => scrollToSection('equipe')}
+            onSelectLawyer={handleSelectLawyer}
+            onScheduleWithLawyer={handleScheduleWithLawyer}
+          />
+        </Suspense>
       );
     }
   }
 
-  // View: Individual Publication Detail Page (#publicacao/<id>)
+  // View: Individual Publication Detail Page (/publicacao/<id>)
   if (currentView === 'publication-detail' && selectedPublicationId) {
     const activePublication =
       announcementsList.find((item) => item.id === selectedPublicationId) ||
@@ -435,28 +539,32 @@ export default function App() {
 
     if (activePublication) {
       return (
-        <PublicationDetailPage
-          publication={activePublication}
-          allPublications={announcementsList}
-          contactInfo={contactInfo}
-          onBackToHome={handleBackToInstitutional}
-          onOpenPublicationsPortal={handleOpenPublicationsPage}
-          onSelectPublication={handleSelectPublication}
-        />
+        <Suspense fallback={viewSuspenseFallback}>
+          <PublicationDetailPage
+            publication={activePublication}
+            allPublications={announcementsList}
+            contactInfo={contactInfo}
+            onBackToHome={handleBackToInstitutional}
+            onOpenPublicationsPortal={handleOpenPublicationsPage}
+            onSelectPublication={handleSelectPublication}
+          />
+        </Suspense>
       );
     }
   }
 
-  // View: Unified Publications Portal (#publicacoes-portal)
+  // View: Unified Publications Portal (/publicacoes)
   if (currentView === 'publications') {
     return (
-      <AnnouncementsPage
-        contactInfo={contactInfo}
-        announcementsList={announcementsList}
-        onBackToHome={handleBackToInstitutional}
-        onSelectPublication={handleSelectPublication}
-        onOpenAdmin={handleOpenAdmin}
-      />
+      <Suspense fallback={viewSuspenseFallback}>
+        <AnnouncementsPage
+          contactInfo={contactInfo}
+          announcementsList={announcementsList}
+          onBackToHome={handleBackToInstitutional}
+          onSelectPublication={handleSelectPublication}
+          onOpenAdmin={handleOpenAdmin}
+        />
+      </Suspense>
     );
   }
 

@@ -99,7 +99,9 @@ export const Team: React.FC<TeamProps> = ({
               <div className="aspect-[4/5] w-full overflow-hidden">
                 <img
                   src={editorialVisualAssets.team}
-                  alt="Advogados Sócios da Advocacia Nicolau"
+                  alt="Advogados sócios da Advocacia Nicolau — Escritório de advocacia em Guarapuava, Paraná"
+                  width={1100}
+                  height={1540}
                   className="w-full h-full object-cover object-top"
                   loading="lazy"
                   decoding="async"
@@ -141,14 +143,21 @@ export const Team: React.FC<TeamProps> = ({
                 >
                   <div>
                     {/* Portrait Frame */}
-                    <div
-                      onClick={() => handleOpenProfile(lawyer.id)}
-                      className="aspect-[4/5] w-full overflow-hidden bg-[#17130F] cursor-pointer relative"
+                    <a
+                      href={`/advogado/${encodeURIComponent(lawyer.id)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleOpenProfile(lawyer.id);
+                      }}
+                      aria-label={`Ver perfil e biografia de ${lawyer.name}`}
+                      className="block aspect-[4/5] w-full overflow-hidden bg-[#17130F] cursor-pointer relative"
                     >
                       {lawyer.image ? (
                         <img
                           src={lawyer.image}
-                          alt={`${lawyer.name} — ${lawyer.role}`}
+                          alt={`${lawyer.name} — ${lawyer.role} em Guarapuava, PR (${lawyer.oab})`}
+                          width={1000}
+                          height={1400}
                           className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-300"
                           loading="lazy"
                           decoding="async"
@@ -174,7 +183,7 @@ export const Team: React.FC<TeamProps> = ({
                           </span>
                         </div>
                       )}
-                    </div>
+                    </a>
 
                     {/* Clean Unboxed Typographic Credentials */}
                     <div className="p-6 space-y-3.5">
@@ -186,11 +195,19 @@ export const Team: React.FC<TeamProps> = ({
                         </div>
 
                         <h3
-                          onClick={() => handleOpenProfile(lawyer.id)}
-                          className="text-xl sm:text-2xl font-normal text-[#17130F] group-hover:text-[#8C6F36] transition-colors leading-snug cursor-pointer"
+                          className="text-xl sm:text-2xl font-normal text-[#17130F] group-hover:text-[#8C6F36] transition-colors leading-snug"
                           style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
                         >
-                          {lawyer.name}
+                          <a
+                            href={`/advogado/${encodeURIComponent(lawyer.id)}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleOpenProfile(lawyer.id);
+                            }}
+                            className="block focus-visible:outline-none"
+                          >
+                            {lawyer.name}
+                          </a>
                         </h3>
                       </div>
 
@@ -220,15 +237,18 @@ export const Team: React.FC<TeamProps> = ({
                   </div>
 
                   <div className="px-6 pb-6 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenProfile(lawyer.id)}
+                    <a
+                      href={`/advogado/${encodeURIComponent(lawyer.id)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleOpenProfile(lawyer.id);
+                      }}
                       className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#17130F] hover:bg-[#8C6F36] text-[#FAF8F4] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
                     >
                       <UserCheck className="w-4 h-4 text-[#D6B779] shrink-0" />
                       <span>Ver Biografia</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform shrink-0" />
-                    </button>
+                    </a>
                   </div>
                 </article>
               );

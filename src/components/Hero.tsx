@@ -52,7 +52,9 @@ export const Hero: React.FC<HeroProps> = ({
       <div className="absolute inset-0 z-0 pointer-events-none">
         <img
           src={editorialVisualAssets.heroColumns}
-          alt="Colunas arquitetônicas iluminadas em tom dourado — Advocacia Nicolau"
+          alt="Colunas arquitetônicas iluminadas — Advocacia Nicolau, escritório de advocacia em Guarapuava, Paraná"
+          width={1199}
+          height={1312}
           className="w-full h-full object-cover object-[68%_60%] lg:object-[center_62%]"
           loading="eager"
           decoding="sync"

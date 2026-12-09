@@ -126,8 +126,10 @@ export const About: React.FC<AboutProps> = ({ contactInfo = initialContactInfo }
                       <img
                         src={photo.src}
                         alt={photo.alt}
+                        width={960}
+                        height={1280}
                         className={`w-full h-full object-cover ${photo.objectPosition}`}
-                        loading={idx <= 1 ? 'eager' : 'lazy'}
+                        loading="lazy"
                         decoding="async"
                         onError={(e) => {
                           e.currentTarget.src = editorialVisualAssets.receptionMarble;

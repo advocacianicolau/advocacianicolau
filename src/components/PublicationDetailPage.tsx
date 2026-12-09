@@ -54,7 +54,7 @@ export const PublicationDetailPage: React.FC<PublicationDetailPageProps> = ({
   )}`;
 
   const handleCopyIndividualLink = () => {
-    const url = `${window.location.origin}${window.location.pathname}#publicacao/${publication.id}`;
+    const url = `${window.location.origin}/publicacao/${encodeURIComponent(publication.id)}`;
     navigator.clipboard?.writeText(url);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
@@ -86,33 +86,43 @@ export const PublicationDetailPage: React.FC<PublicationDetailPageProps> = ({
       <header className="sticky top-0 z-40 bg-[#17130F]/95 backdrop-blur-md border-b border-[#B89554]/30 py-3.5 px-4 sm:px-6 lg:px-8 text-[#FAF8F4]">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 sm:gap-4">
-            <button
-              type="button"
-              onClick={onOpenPublicationsPortal}
+            <a
+              href="/publicacoes"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenPublicationsPortal();
+              }}
               className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[#D6B779] hover:text-[#FAF8F4] transition-colors cursor-pointer py-1.5"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Publicações</span>
-            </button>
+            </a>
 
             <span className="text-[#B89554]/40 hidden sm:inline">|</span>
 
-            <button
-              type="button"
-              onClick={onBackToHome}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onBackToHome();
+              }}
               className="hidden sm:inline-flex items-center text-xs uppercase tracking-wider text-[#FAF8F4]/75 hover:text-[#D6B779] transition-colors cursor-pointer py-1.5"
             >
               Início
-            </button>
+            </a>
           </div>
 
-          <button
-            type="button"
-            onClick={onBackToHome}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onBackToHome();
+            }}
+            aria-label="Advocacia Nicolau - Página Inicial"
             className="cursor-pointer focus-visible:outline-none hover:scale-[1.02] transition-transform"
           >
             <Logo variant="gold" size="sm" />
-          </button>
+          </a>
 
           <a
             href={whatsappUrl}
@@ -133,23 +143,29 @@ export const PublicationDetailPage: React.FC<PublicationDetailPageProps> = ({
         <section className="bg-white border-b border-[#8C6F36]/20 py-10 sm:py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Breadcrumb */}
-            <nav className="flex flex-wrap items-center gap-2 text-xs text-[#6B5A4E] mb-6">
-              <button
-                type="button"
-                onClick={onBackToHome}
+            <nav aria-label="Trilha de navegação" className="flex flex-wrap items-center gap-2 text-xs text-[#6B5A4E] mb-6">
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onBackToHome();
+                }}
                 className="hover:text-[#8C6F36] cursor-pointer"
               >
                 Início
-              </button>
-              <span>/</span>
-              <button
-                type="button"
-                onClick={onOpenPublicationsPortal}
+              </a>
+              <span aria-hidden="true">/</span>
+              <a
+                href="/publicacoes"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenPublicationsPortal();
+                }}
                 className="hover:text-[#8C6F36] cursor-pointer"
               >
                 Publicações
-              </button>
-              <span>/</span>
+              </a>
+              <span aria-hidden="true">/</span>
               <span className="text-[#8C6F36] font-medium">{publication.tag}</span>
             </nav>
 
@@ -255,7 +271,10 @@ export const PublicationDetailPage: React.FC<PublicationDetailPageProps> = ({
             <div className="rounded-2xl overflow-hidden border border-[#B89554]/30 shadow-xl max-h-[460px] bg-[#17130F]">
               <img
                 src={publication.image}
-                alt={publication.title}
+                alt={`${publication.title} — Advocacia Nicolau Guarapuava PR`}
+                width={1100}
+                height={614}
+                decoding="async"
                 className="w-full h-full max-h-[460px] object-cover"
                 onError={(e) => {
                   e.currentTarget.src = editorialVisualAssets.civil;
@@ -321,63 +340,87 @@ export const PublicationDetailPage: React.FC<PublicationDetailPageProps> = ({
                   >
                     CONTINUE LENDO
                   </span>
-                  <h3
-                    className="text-2xl sm:text-3xl font-normal text-[#17130F]"
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                    <h2
+                      className="text-2xl sm:text-3xl font-normal text-[#17130F]"
+                      style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                    >
+                      Outras Publicações
+                    </h2>
+                  </div>
+
+                  <a
+                    href="/publicacoes"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onOpenPublicationsPortal();
+                    }}
+                    className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8C6F36] hover:text-[#17130F] transition-colors cursor-pointer"
                   >
-                    Outras Publicações
-                  </h3>
+                    <BookOpen className="w-4 h-4" />
+                    <span>Ver Todas</span>
+                  </a>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={onOpenPublicationsPortal}
-                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8C6F36] hover:text-[#17130F] transition-colors cursor-pointer"
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>Ver Todas</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedPublications.map((rel) => (
-                  <article
-                    key={rel.id}
-                    onClick={() => onSelectPublication(rel.id)}
-                    className="group bg-[#FAF8F4] border border-[#8C6F36]/25 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:border-[#8C6F36] transition-all cursor-pointer flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="h-44 overflow-hidden relative bg-[#17130F]">
-                        <img
-                          src={rel.image}
-                          alt={rel.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.src = editorialVisualAssets.civil;
-                          }}
-                        />
-                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#17130F]/90 text-[#D6B779] text-[10px] font-semibold">
-                          {rel.publicationType || rel.tag}
-                        </span>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {relatedPublications.map((rel) => (
+                    <article
+                      key={rel.id}
+                      onClick={() => onSelectPublication(rel.id)}
+                      className="group bg-[#FAF8F4] border border-[#8C6F36]/25 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:border-[#8C6F36] transition-all cursor-pointer flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="h-44 overflow-hidden relative bg-[#17130F]">
+                          <img
+                            src={rel.image}
+                            alt={`${rel.title} — Advocacia Nicolau`}
+                            width={1100}
+                            height={614}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            loading="lazy"
+                            decoding="async"
+                            onError={(e) => {
+                              e.currentTarget.src = editorialVisualAssets.civil;
+                            }}
+                          />
+                          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#17130F]/90 text-[#D6B779] text-[10px] font-semibold">
+                            {rel.publicationType || rel.tag}
+                          </span>
+                        </div>
+                        <div className="p-5">
+                          <span className="text-[11px] text-[#8C6F36] font-medium block mb-1.5">
+                            {rel.date}
+                          </span>
+                          <h3 className="text-base font-bold text-[#17130F] leading-snug group-hover:text-[#8C6F36] transition-colors line-clamp-2">
+                            <a
+                              href={`/publicacao/${encodeURIComponent(rel.id)}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onSelectPublication(rel.id);
+                              }}
+                              className="focus-visible:outline-none"
+                            >
+                              {rel.title}
+                            </a>
+                          </h3>
+                        </div>
                       </div>
-                      <div className="p-5">
-                        <span className="text-[11px] text-[#8C6F36] font-medium block mb-1.5">
-                          {rel.date}
-                        </span>
-                        <h4 className="text-base font-bold text-[#17130F] leading-snug group-hover:text-[#8C6F36] transition-colors line-clamp-2">
-                          {rel.title}
-                        </h4>
-                      </div>
-                    </div>
 
-                    <div className="px-5 pb-5 pt-3 border-t border-[#8C6F36]/15 flex items-center justify-between text-xs font-semibold text-[#8C6F36]">
-                      <span>Ler página individual</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </article>
-                ))}
-              </div>
+                      <a
+                        href={`/publicacao/${encodeURIComponent(rel.id)}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onSelectPublication(rel.id);
+                        }}
+                        className="px-5 pb-5 pt-3 border-t border-[#8C6F36]/15 flex items-center justify-between text-xs font-semibold text-[#8C6F36]"
+                      >
+                        <span>Ler página individual</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                      </a>
+                    </article>
+                  ))}
+                </div>
             </div>
           </section>
         )}
@@ -393,20 +436,26 @@ export const PublicationDetailPage: React.FC<PublicationDetailPageProps> = ({
           </div>
 
           <div className="flex items-center gap-5">
-            <button
-              type="button"
-              onClick={onOpenPublicationsPortal}
+            <a
+              href="/publicacoes"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenPublicationsPortal();
+              }}
               className="text-[#CBA86B] hover:underline cursor-pointer"
             >
               Portal de Publicações
-            </button>
-            <button
-              type="button"
-              onClick={onBackToHome}
+            </a>
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onBackToHome();
+              }}
               className="text-[#CBA86B] hover:underline cursor-pointer"
             >
               ← Voltar para a página inicial
-            </button>
+            </a>
           </div>
         </div>
       </footer>

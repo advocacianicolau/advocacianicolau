@@ -17,7 +17,9 @@ export const CtaSection: React.FC<CtaSectionProps> = ({ contactInfo }) => {
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         <img
           src={editorialVisualAssets.receptionMarble}
-          alt="Recepção da Advocacia Nicolau em Guarapuava, PR"
+          alt="Recepção do escritório Advocacia Nicolau em Guarapuava, Paraná"
+          width={960}
+          height={1280}
           className="w-full h-full object-cover object-[center_55%] filter brightness-[0.35] contrast-[1.02]"
           loading="lazy"
           decoding="async"

@@ -53,13 +53,17 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Desktop & Laptop Layout: Left links | Center Official Logo | Right links */}
         <div className="hidden lg:grid grid-cols-[1fr_auto_1fr] items-center gap-4 xl:gap-8 w-full">
           {/* Left Session Links */}
-          <nav className="flex items-center justify-end gap-4 xl:gap-6 text-xs xl:text-[13.5px] tracking-[0.04em] font-medium">
+          <nav aria-label="Navegação principal esquerda" className="flex items-center justify-end gap-4 xl:gap-6 text-xs xl:text-[13.5px] tracking-[0.04em] font-medium">
             {leftNavLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
-                <button
+                <a
                   key={link.id}
-                  onClick={() => handleNavClick(link.id)}
+                  href={link.id === 'inicio' ? '/' : `/#${link.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link.id);
+                  }}
                   className={`relative py-1.5 transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'text-[#FAF8F4] font-semibold'
@@ -70,30 +74,38 @@ export const Header: React.FC<HeaderProps> = ({
                   {isActive && (
                     <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#CBA86B]" />
                   )}
-                </button>
+                </a>
               );
             })}
           </nav>
 
           {/* Center: Official Golden Logo */}
           <div className="flex items-center justify-center px-2 xl:px-4 shrink-0">
-            <button
-              onClick={() => handleNavClick('inicio')}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick('inicio');
+              }}
               className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B89554] cursor-pointer transition-opacity hover:opacity-90"
               aria-label="Advocacia Nicolau - Voltar ao início"
             >
               <Logo variant="gold" size="lg" />
-            </button>
+            </a>
           </div>
 
           {/* Right Session Links */}
-          <nav className="flex items-center justify-start gap-4 xl:gap-6 text-xs xl:text-[13.5px] tracking-[0.04em] font-medium">
+          <nav aria-label="Navegação principal direita" className="flex items-center justify-start gap-4 xl:gap-6 text-xs xl:text-[13.5px] tracking-[0.04em] font-medium">
             {rightNavLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
-                <button
+                <a
                   key={link.id}
-                  onClick={() => handleNavClick(link.id)}
+                  href={`/#${link.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link.id);
+                  }}
                   className={`relative py-1.5 transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'text-[#FAF8F4] font-semibold'
@@ -104,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {isActive && (
                     <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#CBA86B]" />
                   )}
-                </button>
+                </a>
               );
             })}
           </nav>
@@ -123,13 +135,17 @@ export const Header: React.FC<HeaderProps> = ({
           </a>
 
           {/* Centered Large Logo on mobile */}
-          <button
-            onClick={() => handleNavClick('inicio')}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('inicio');
+            }}
             className="cursor-pointer"
-            aria-label="Advocacia Nicolau"
+            aria-label="Advocacia Nicolau - Página Inicial"
           >
             <Logo variant="gold" size="lg" />
-          </button>
+          </a>
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -144,18 +160,22 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Mobile Menu Overlay with all 8 Sessions */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-[#17130F]/98 backdrop-blur-xl border-b border-[#B89554]/30 px-6 py-8 animate-fadeIn shadow-2xl">
-          <nav className="flex flex-col space-y-2.5">
+          <nav aria-label="Menu mobile" className="flex flex-col space-y-2.5">
             {allNavLinks.map((link) => (
-              <button
+              <a
                 key={link.id}
-                onClick={() => handleNavClick(link.id)}
+                href={link.id === 'inicio' ? '/' : `/#${link.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(link.id);
+                }}
                 className="text-left text-base font-medium tracking-wide text-[#FAF8F4]/90 hover:text-[#D6B779] py-2.5 border-b border-white/5 transition-colors cursor-pointer flex items-center justify-between"
               >
                 <span>{link.label}</span>
                 {activeSection === link.id && (
                   <span className="w-2 h-2 rounded-full bg-[#CBA86B]" />
                 )}
-              </button>
+              </a>
             ))}
 
             {onOpenAdmin && (

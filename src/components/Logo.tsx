@@ -23,7 +23,9 @@ export const Logo: React.FC<LogoProps> = ({
     <div className={`flex items-center select-none ${className}`}>
       <img
         src={officeLogoGold}
-        alt="Advocacia Nicolau — Desde 1978"
+        alt="Advocacia Nicolau — Escritório de Advocacia em Guarapuava PR desde 1978"
+        width={520}
+        height={514}
         className={`${heightClasses} w-auto object-contain`}
         loading="eager"
         decoding="sync"

@@ -173,12 +173,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     <MapPin className="w-4 h-4 text-[#D6B779]" />
                   </div>
                   <div>
-                    <h4
+                    <h3
                       className="text-xs uppercase tracking-[0.2em] font-semibold text-[#D6B779] mb-1"
                       style={{ fontFamily: "'Cinzel', serif" }}
                     >
                       Endereço da Sede
-                    </h4>
+                    </h3>
                     <p className="text-sm text-[#FAF8F4]/85 font-light leading-relaxed">
                       {contactInfo.address}
                     </p>
@@ -206,12 +206,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     <Phone className="w-4 h-4 text-[#D6B779]" />
                   </div>
                   <div className="w-full">
-                    <h4
+                    <h3
                       className="text-xs uppercase tracking-[0.2em] font-semibold text-[#D6B779] mb-1"
                       style={{ fontFamily: "'Cinzel', serif" }}
                     >
                       Telefone & WhatsApp
-                    </h4>
+                    </h3>
                     <p className="text-sm text-[#FAF8F4]/85 font-light">
                       Telefone Fixo: <span className="font-normal">{contactInfo.phone}</span>
                     </p>
@@ -265,12 +265,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     <Mail className="w-4 h-4 text-[#D6B779]" />
                   </div>
                   <div>
-                    <h4
+                    <h3
                       className="text-xs uppercase tracking-[0.2em] font-semibold text-[#D6B779] mb-1"
                       style={{ fontFamily: "'Cinzel', serif" }}
                     >
                       E-mail Institucional
-                    </h4>
+                    </h3>
                     <a
                       href={`mailto:${contactInfo.email}`}
                       className="text-sm text-[#FAF8F4]/85 hover:text-[#D6B779] transition-colors"
@@ -286,12 +286,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     <Clock className="w-4 h-4 text-[#D6B779]" />
                   </div>
                   <div>
-                    <h4
+                    <h3
                       className="text-xs uppercase tracking-[0.2em] font-semibold text-[#D6B779] mb-1"
                       style={{ fontFamily: "'Cinzel', serif" }}
                     >
                       Horário de Atendimento
-                    </h4>
+                    </h3>
                     <p className="text-sm text-[#FAF8F4]/85 font-light leading-relaxed">
                       {contactInfo.workingHours}
                     </p>
@@ -347,12 +347,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 <div className="py-10 px-6 text-center bg-[#17130F] border border-[#B89554] rounded-2xl animate-fadeIn space-y-5">
                   <CheckCircle className="w-12 h-12 text-[#D6B779] mx-auto" />
                   <div>
-                    <h4
+                    <h3
                       className="text-2xl font-normal text-[#FAF8F4] mb-2"
                       style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
                     >
                       Mensagem Registrada
-                    </h4>
+                    </h3>
                     <p className="text-sm text-[#FAF8F4]/80 max-w-md mx-auto font-light">
                       Para concluir o encaminhamento imediato à nossa equipe, selecione abaixo o canal de envio com os dados já preenchidos:
                     </p>

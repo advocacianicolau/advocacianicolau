@@ -51,43 +51,64 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-8 pb-6">
           {/* Zone 1: Logo */}
           <div className="shrink-0">
-            <button
-              onClick={() => onNavigate('inicio')}
-              className="cursor-pointer focus:outline-none"
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('inicio');
+              }}
+              aria-label="Advocacia Nicolau - Página Inicial"
+              className="inline-block cursor-pointer focus:outline-none"
             >
               <Logo variant="gold" size="lg" />
-            </button>
+            </a>
           </div>
 
           {/* Zone 2: Navigation Links separated by vertical lines */}
-          <div className="hidden md:flex items-center gap-3 lg:gap-4 text-xs tracking-wider font-light text-[#FAF8F4]/80 px-4 py-2 border-t md:border-t-0 md:border-l lg:border-r border-[#B89554]/30">
-            {navLinks.map((link, idx) => (
-              <React.Fragment key={link.id}>
-                <button
-                  onClick={() => handleLinkClick(link.id)}
-                  className="hover:text-[#D6B779] transition-colors cursor-pointer py-1"
-                >
-                  {link.label}
-                </button>
-                {idx < navLinks.length - 1 && (
-                  <span className="text-[#B89554]/40 select-none" aria-hidden="true">
-                    |
-                  </span>
-                )}
-              </React.Fragment>
-            ))}
-          </div>
+          <nav aria-label="Navegação do rodapé" className="hidden md:flex items-center gap-3 lg:gap-4 text-xs tracking-wider font-light text-[#FAF8F4]/80 px-4 py-2 border-t md:border-t-0 md:border-l lg:border-r border-[#B89554]/30">
+            {navLinks.map((link, idx) => {
+              const targetHref =
+                link.id === 'inicio'
+                  ? '/'
+                  : link.id === 'publicacoes' && onOpenPublicationsPage
+                  ? '/publicacoes'
+                  : `/#${link.id}`;
+              return (
+                <React.Fragment key={link.id}>
+                  <a
+                    href={targetHref}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleLinkClick(link.id);
+                    }}
+                    className="hover:text-[#D6B779] transition-colors cursor-pointer py-1"
+                  >
+                    {link.label}
+                  </a>
+                  {idx < navLinks.length - 1 && (
+                    <span className="text-[#B89554]/40 select-none" aria-hidden="true">
+                      |
+                    </span>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </nav>
 
           {/* Zone 3: Social & Location Icons */}
           <div className="flex items-center gap-4 text-[#D6B779]">
-            <button
-              onClick={onOpenContact}
+            <a
+              href="/#contato"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenContact();
+              }}
               title="Ver endereço e localização"
               className="p-2 hover:text-[#FAF8F4] hover:bg-[#B89554]/20 rounded-full transition-colors cursor-pointer"
-              aria-label="Localização do escritório"
+              aria-label="Localização do escritório em Guarapuava PR"
             >
               <MapPin className="w-4 h-4" />
-            </button>
+            </a>
 
             <a
               href={whatsappUrl}

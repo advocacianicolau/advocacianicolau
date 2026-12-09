@@ -115,22 +115,29 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
       {/* Top Header Bar */}
       <header className="sticky top-0 z-40 bg-[#17130F]/95 backdrop-blur-md border-b border-[#B89554]/25 py-4 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <button
-            type="button"
-            onClick={onBackToHome}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onBackToHome();
+            }}
             className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[#D6B779] hover:text-[#FAF8F4] transition-colors cursor-pointer py-1.5 focus-visible:outline-none"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar ao Início</span>
-          </button>
+          </a>
 
-          <button
-            type="button"
-            onClick={onBackToHome}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onBackToHome();
+            }}
+            aria-label="Advocacia Nicolau - Página Inicial"
             className="cursor-pointer focus-visible:outline-none hover:scale-[1.02] transition-transform"
           >
             <Logo variant="gold" size="sm" />
-          </button>
+          </a>
 
           <a
             href={whatsappUrl}
@@ -150,6 +157,8 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
           <img
             src={editorialVisualAssets.receptionMarble}
             alt=""
+            width={960}
+            height={1280}
             className="w-full h-full object-cover"
             loading="lazy"
             decoding="async"
@@ -256,9 +265,9 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
         {filteredItems.length === 0 ? (
           <div className="py-20 text-center bg-[#251D17]/40 border border-[#B89554]/20 rounded-2xl p-8">
             <BellRing className="w-12 h-12 text-[#CBA86B]/50 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-[#FAF8F4] mb-2">
+            <h2 className="text-lg font-semibold text-[#FAF8F4] mb-2">
               {items.length === 0 ? 'Publicações jurídicas em preparação' : 'Nenhuma publicação encontrada'}
-            </h3>
+            </h2>
             <p className="text-sm text-[#FAF8F4]/70 max-w-md mx-auto mb-6">
               {items.length === 0
                 ? 'Em breve este portal reunirá artigos jurídicos, notícias e comunicados oficiais aprovados pela Advocacia Nicolau.'
@@ -290,7 +299,9 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
                 <div className="relative h-52 overflow-hidden">
                   <img
                     src={item.image}
-                    alt={item.title}
+                    alt={`${item.title} — Advocacia Nicolau Guarapuava PR`}
+                    width={1100}
+                    height={614}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-95"
                     loading="lazy"
                     decoding="async"
@@ -327,19 +338,37 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
                       )}
                     </div>
 
-                    <h3 className="text-base sm:text-lg font-bold text-[#FAF8F4] leading-snug group-hover:text-[#D6B779] transition-colors line-clamp-2 mb-3">
-                      {item.title}
-                    </h3>
+                    <h2 className="text-base sm:text-lg font-bold text-[#FAF8F4] leading-snug group-hover:text-[#D6B779] transition-colors line-clamp-2 mb-3">
+                      <a
+                        href={`/publicacao/${encodeURIComponent(item.id)}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleOpenPublication(item);
+                        }}
+                        className="focus-visible:outline-none"
+                      >
+                        {item.title}
+                      </a>
+                    </h2>
 
                     <p className="text-xs sm:text-sm text-[#FAF8F4]/75 font-light leading-relaxed line-clamp-3">
                       {item.excerpt}
                     </p>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#CBA86B]">
+                  <a
+                    href={`/publicacao/${encodeURIComponent(item.id)}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleOpenPublication(item);
+                    }}
+                    className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#CBA86B]"
+                  >
                     <span>Abrir página da publicação</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
-                  </div>
+                  </a>
                 </div>
               </article>
             ))}
@@ -356,13 +385,16 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
             <span className="text-[#FAF8F4]/75">Desde 1978 em Guarapuava/PR</span>
           </div>
 
-          <button
-            type="button"
-            onClick={onBackToHome}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onBackToHome();
+            }}
             className="text-[#CBA86B] hover:underline cursor-pointer"
           >
             ← Voltar para a página inicial
-          </button>
+          </a>
         </div>
       </footer>
     </div>

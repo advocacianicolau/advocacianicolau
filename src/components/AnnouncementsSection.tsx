@@ -81,7 +81,9 @@ export const AnnouncementsSection: React.FC<AnnouncementsSectionProps> = ({
                   <div className="relative h-56 overflow-hidden bg-[#17130F]">
                     <img
                       src={item.image}
-                      alt={item.title}
+                      alt={`${item.title} — Advocacia Nicolau Guarapuava PR`}
+                      width={1100}
+                      height={614}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                       loading="lazy"
                       decoding="async"
@@ -105,7 +107,17 @@ export const AnnouncementsSection: React.FC<AnnouncementsSectionProps> = ({
                       className="text-lg sm:text-xl font-normal text-[#17130F] leading-snug group-hover:text-[#8C6F36] transition-colors line-clamp-3 mb-3"
                       style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
                     >
-                      {item.title}
+                      <a
+                        href={`/publicacao/${encodeURIComponent(item.id)}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleCardClick(item);
+                        }}
+                        className="focus-visible:outline-none"
+                      >
+                        {item.title}
+                      </a>
                     </h3>
 
                     <p className="text-xs sm:text-sm text-[#4A3E36] font-light leading-relaxed line-clamp-3">
@@ -121,10 +133,18 @@ export const AnnouncementsSection: React.FC<AnnouncementsSectionProps> = ({
                     {item.date}
                   </span>
 
-                  <span className="text-[#8C6F36] font-semibold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  <a
+                    href={`/publicacao/${encodeURIComponent(item.id)}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleCardClick(item);
+                    }}
+                    className="text-[#8C6F36] font-semibold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform"
+                  >
                     <span>Ler</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
+                  </a>
                 </div>
               </article>
             ))}
@@ -152,14 +172,17 @@ export const AnnouncementsSection: React.FC<AnnouncementsSectionProps> = ({
         {/* Button to open dedicated Publications Archive when items exist */}
         {onOpenAnnouncementsPage && publications.length > 0 && (
           <div className="mt-12 text-center">
-            <button
-              type="button"
-              onClick={onOpenAnnouncementsPage}
+            <a
+              href="/publicacoes"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenAnnouncementsPage();
+              }}
               className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full border border-[#8C6F36] bg-[#17130F] text-[#FAF8F4] hover:bg-[#8C6F36] hover:text-white text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-md hover:scale-[1.02] cursor-pointer"
             >
               <span>Ver Todas as Publicações</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </a>
           </div>
         )}
       </div>

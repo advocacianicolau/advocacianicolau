@@ -47,7 +47,7 @@ export const LawyerDetailPage: React.FC<LawyerDetailPageProps> = ({
     .filter(Boolean);
 
   const handleShareProfile = async () => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}#advogado/${encodeURIComponent(
+    const shareUrl = `${window.location.origin}/advogado/${encodeURIComponent(
       lawyer.id
     )}`;
     try {
@@ -73,25 +73,41 @@ export const LawyerDetailPage: React.FC<LawyerDetailPageProps> = ({
       <header className="sticky top-0 z-40 bg-[#17130F] text-[#FAF8F4] border-b border-[#B89554]/30 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 sm:gap-5">
-            <button
-              onClick={onBackToTeam}
+            <a
+              href="/#equipe"
+              onClick={(e) => {
+                e.preventDefault();
+                onBackToTeam();
+              }}
               className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#D6B779] hover:text-[#FAF8F4] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Nossa Equipe</span>
-            </button>
+            </a>
             <span className="hidden sm:inline text-[#B89554]/40">|</span>
-            <button
-              onClick={onBackToHome}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onBackToHome();
+              }}
               className="hidden sm:inline-flex text-xs text-[#FAF8F4]/70 hover:text-[#D6B779] transition-colors cursor-pointer"
             >
               Página Inicial
-            </button>
+            </a>
           </div>
 
-          <button onClick={onBackToHome} className="cursor-pointer" aria-label="Advocacia Nicolau">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onBackToHome();
+            }}
+            className="cursor-pointer"
+            aria-label="Advocacia Nicolau - Página Inicial"
+          >
             <Logo variant="gold" size="sm" />
-          </button>
+          </a>
 
           <a
             href={directWhatsappUrl}
@@ -119,9 +135,13 @@ export const LawyerDetailPage: React.FC<LawyerDetailPageProps> = ({
             {allLawyers.map((item) => {
               const isCurrent = item.id === lawyer.id;
               return (
-                <button
+                <a
                   key={item.id}
-                  onClick={() => onSelectLawyer(item.id)}
+                  href={`/advogado/${encodeURIComponent(item.id)}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectLawyer(item.id);
+                  }}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                     isCurrent
                       ? 'bg-[#B89554] text-[#17130F] font-semibold shadow-sm'
@@ -129,7 +149,7 @@ export const LawyerDetailPage: React.FC<LawyerDetailPageProps> = ({
                   }`}
                 >
                   {item.name}
-                </button>
+                </a>
               );
             })}
           </div>
@@ -147,7 +167,9 @@ export const LawyerDetailPage: React.FC<LawyerDetailPageProps> = ({
                   {lawyer.image ? (
                     <img
                       src={lawyer.image}
-                      alt={`${lawyer.name} — ${lawyer.role} da Advocacia Nicolau`}
+                      alt={`${lawyer.name} — ${lawyer.role} da Advocacia Nicolau em Guarapuava, PR`}
+                      width={1000}
+                      height={1400}
                       className="w-full h-full object-cover object-top"
                       loading="eager"
                       decoding="sync"
@@ -318,25 +340,32 @@ export const LawyerDetailPage: React.FC<LawyerDetailPageProps> = ({
               {/* Other Lawyers in the Firm */}
               {otherLawyers.length > 0 && (
                 <section className="pt-6 border-t border-[#B89554]/30 space-y-4">
-                  <h3
+                  <h2
                     className="text-xs uppercase tracking-[0.24em] text-[#8C6F36] font-semibold"
                     style={{ fontFamily: "'Cinzel', serif" }}
                   >
                     Demais Advogados Integrantes
-                  </h3>
+                  </h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {otherLawyers.map((other) => (
-                      <button
+                      <a
                         key={other.id}
-                        type="button"
-                        onClick={() => onSelectLawyer(other.id)}
+                        href={`/advogado/${encodeURIComponent(other.id)}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onSelectLawyer(other.id);
+                        }}
                         className="group flex items-center gap-4 p-4 rounded-2xl bg-white border border-[#B89554]/30 hover:border-[#8C6F36] shadow-sm hover:shadow-md transition-all text-left cursor-pointer"
                       >
                         {other.image ? (
                           <img
                             src={other.image}
-                            alt={other.name}
+                            alt={`${other.name} — ${other.role} em Guarapuava, PR`}
+                            width={64}
+                            height={64}
+                            loading="lazy"
+                            decoding="async"
                             className="w-16 h-16 rounded-xl object-cover object-top shrink-0 border border-[#B89554]/30"
                           />
                         ) : (
@@ -358,18 +387,18 @@ export const LawyerDetailPage: React.FC<LawyerDetailPageProps> = ({
                           <span className="text-[10px] uppercase tracking-wider text-[#8C6F36] font-semibold block">
                             {other.oab}
                           </span>
-                          <h4
+                          <h3
                             className="text-base font-semibold text-[#17130F] group-hover:text-[#8C6F36] transition-colors truncate"
                             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
                           >
                             {other.name}
-                          </h4>
+                          </h3>
                           <span className="text-xs text-[#2E2721]/70 inline-flex items-center gap-1 mt-1">
                             <span>Ver biografia</span>
                             <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                           </span>
                         </div>
-                      </button>
+                      </a>
                     ))}
                   </div>
                 </section>
@@ -383,12 +412,16 @@ export const LawyerDetailPage: React.FC<LawyerDetailPageProps> = ({
       <footer className="bg-[#100D0B] text-[#FAF8F4]/75 border-t border-[#B89554]/25 py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <span>Advocacia Nicolau — {contactInfo.address}, {contactInfo.city}/{contactInfo.state}</span>
-          <button
-            onClick={onBackToTeam}
+          <a
+            href="/#equipe"
+            onClick={(e) => {
+              e.preventDefault();
+              onBackToTeam();
+            }}
             className="text-[#D6B779] hover:underline cursor-pointer"
           >
             Voltar para Nossa Equipe
-          </button>
+          </a>
         </div>
       </footer>
     </div>
